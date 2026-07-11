@@ -31,6 +31,7 @@ import RoomManagement from './pages/admin/RoomManagement';
 import RoomTypeManagement from './pages/admin/RoomTypeManagement';
 import BookingManagement from './pages/admin/BookingManagement';
 import AdminContactsPage from './pages/admin/AdminContactsPage';
+import AdminBannerPage from './pages/admin/AdminBannerPage';
 
 // Chatbox (rule-based, no AI)
 import ChatWidget from './components/ChatWidget';
@@ -243,6 +244,11 @@ function App() {
         <Route path="/admin/contacts" element={
           <ProtectedRoute adminOnly>
             <AdminContactsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/banners" element={
+          <ProtectedRoute adminOnly>
+            <AdminBannerPage />
           </ProtectedRoute>
         } />
 

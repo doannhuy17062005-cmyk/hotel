@@ -219,6 +219,22 @@ export const adminAPI = {
     api.put(`/admin/contacts/${id}/reply`, {
       reply,
     }),
+  /* ---------- Banners ---------- */
+
+  getAllBanners: () =>
+    api.get('/admin/banners'),
+
+  createBanner: (data) =>
+    api.post('/admin/banners', data),
+
+  updateBanner: (id, data) =>
+    api.put(`/admin/banners/${id}`, data),
+
+  deleteBanner: (id) =>
+    api.delete(`/admin/banners/${id}`),
+
+  toggleBanner: (id) =>
+    api.put(`/admin/banners/${id}/toggle`),
 };
 
 /* =========================
@@ -242,6 +258,14 @@ export const uploadAPI = {
     api.delete('/upload/image', {
       params: { url },
     }),
+};
+/* =========================
+   BANNER API
+========================= */
+
+export const bannerAPI = {
+  getActiveBanners: () =>
+    api.get('/banners/active'),
 };
 
 export default api;

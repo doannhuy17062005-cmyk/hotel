@@ -152,7 +152,7 @@ const Navbar = () => {
           className="navbar-logo"
         >
           <FaHotel />
-          Nhuyi <span>Luxury Hotel</span>
+          Nhuyi<span>Hotel</span>
         </Link>
 
         <ul className="navbar-menu">

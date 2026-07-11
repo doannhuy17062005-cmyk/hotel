@@ -62,6 +62,8 @@ public class SecurityConfig {
     // Khách hàng phải đăng nhập mới được gửi và xem liên hệ
     .requestMatchers("/api/contacts/**").authenticated()
 
+    .requestMatchers(HttpMethod.GET, "/api/banners/**").permitAll()
+
     // Các API còn lại
     .anyRequest().authenticated()
 )

@@ -1448,3 +1448,150 @@ box-shadow: 0 0 0 3px rgba(255, 15, 123, 0.18);
   top: 0;
   z-index: 2;
 }
+/* ================================
+   HOME BANNER - BỐ CỤC GỌN HƠN
+================================ */
+
+.hero-banner-layout {
+  min-height: 720px;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 0.6s ease-in-out;
+}
+
+.hero-banner-grid {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  align-items: center;
+  gap: 56px;
+  padding: 80px 0;
+}
+
+.hero-banner-text {
+  max-width: 720px;
+}
+
+.hero-title-clean {
+  font-size: clamp(3rem, 5.4vw, 5.8rem);
+  line-height: 1.08;
+  margin-bottom: 22px;
+  color: #ffffff;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+.hero-title-clean span {
+  color: #ff9ac8;
+}
+
+.hero-subtitle-clean {
+  max-width: 650px;
+  font-size: 1.18rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 28px;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hero-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.hero-banner-btn {
+  min-width: 190px;
+  height: 56px;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 0 14px 32px rgba(255, 45, 141, 0.28);
+}
+
+.hero-search-box {
+  width: 100%;
+}
+
+.hero-search-box .search-bar,
+.hero-search-box form {
+  margin: 0;
+  width: 100%;
+}
+
+/* Chấm banner */
+.banner-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.banner-dot {
+  width: 11px;
+  height: 11px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.banner-dot.active {
+  width: 36px;
+  background: #ff2d8d;
+}
+
+.banner-dot:hover {
+  background: #ff9ac8;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .hero-banner-grid {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .hero-search-box {
+    max-width: 620px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .hero-banner-layout {
+    min-height: auto;
+  }
+
+  .hero-banner-grid {
+    padding: 54px 0;
+  }
+
+  .hero-title-clean {
+    font-size: 2.8rem;
+  }
+
+  .hero-subtitle-clean {
+    font-size: 1rem;
+  }
+
+  .hero-banner-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* ABOUT - GIÁ TRỊ CỐT LÕI */
+.about-values-section {
+  background: #f8f1f5 !important;
+  color: var(--primary-dark) !important;
+}
+
+.about-values-section h2,
+.about-values-section h3 {
+  color: var(--primary-dark) !important;
+}
+
+.about-values-section p {
+  color: var(--gray-600) !important;
+}

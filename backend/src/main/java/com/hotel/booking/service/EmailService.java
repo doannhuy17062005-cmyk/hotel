@@ -166,6 +166,7 @@ public class EmailService {
             case CONFIRMED -> "Đã xác nhận";
             case COMPLETED -> "Hoàn thành";
             case CANCELLED -> "Đã hủy";
+            
         };
     }
 }

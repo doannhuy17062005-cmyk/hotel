@@ -149,7 +149,7 @@ const ContactPage = () => {
     {
       icon: <FaEnvelope />,
       title: 'Email',
-      content: 'contact@luxuryhotel.vn'
+      content: 'contact@Nhuyihotel.vn'
     },
     {
       icon: <FaClock />,
