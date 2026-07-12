@@ -64,6 +64,9 @@ public class SecurityConfig {
 
     .requestMatchers(HttpMethod.GET, "/api/banners/**").permitAll()
 
+    .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
+    .requestMatchers("/api/admin/posts/**").hasRole("ADMIN")
+
     // Các API còn lại
     .anyRequest().authenticated()
 )

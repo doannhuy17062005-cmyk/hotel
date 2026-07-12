@@ -33,8 +33,16 @@ import BookingManagement from './pages/admin/BookingManagement';
 import AdminContactsPage from './pages/admin/AdminContactsPage';
 import AdminBannerPage from './pages/admin/AdminBannerPage';
 
+import AdminPostPage from './pages/admin/AdminPostPage';
+
 // Chatbox (rule-based, no AI)
 import ChatWidget from './components/ChatWidget';
+
+import AdminPostCreatePage from './pages/admin/AdminPostCreatePage';
+import AdminPostEditPage from './pages/admin/AdminPostEditPage';
+
+import NewsPage from './pages/NewsPage';
+import PostDetailPage from './pages/PostDetailPage';
 
 // Component chặn admin truy cập trang user
 const BlockAdmin = ({ children }) => {
@@ -180,7 +188,21 @@ function App() {
             <Footer />
           </BlockAdmin>
         } />
+          <Route path="/news" element={
+            <BlockAdmin>
+              <Navbar />
+              <NewsPage />
+              <Footer />
+            </BlockAdmin>
+          } />
 
+          <Route path="/news/:slug" element={
+            <BlockAdmin>
+              <Navbar />
+              <PostDetailPage />
+              <Footer />
+            </BlockAdmin>
+          } />
         {/* Payment Result - public route for VNPay callback */}
         <Route path="/payment/result" element={
           <>
@@ -198,6 +220,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/my-bookings" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -205,6 +228,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/profile" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -212,6 +236,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/notifications" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -226,29 +251,52 @@ function App() {
             <AdminDashboard />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/rooms" element={
           <ProtectedRoute adminOnly>
             <RoomManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/room-types" element={
           <ProtectedRoute adminOnly>
             <RoomTypeManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/bookings" element={
           <ProtectedRoute adminOnly>
             <BookingManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/contacts" element={
           <ProtectedRoute adminOnly>
             <AdminContactsPage />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/banners" element={
           <ProtectedRoute adminOnly>
             <AdminBannerPage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostPage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts/create" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostCreatePage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts/edit/:id" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostEditPage />
           </ProtectedRoute>
         } />
 

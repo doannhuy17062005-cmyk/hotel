@@ -7,8 +7,9 @@ import {
   FaThLarge,
   FaCalendarCheck,
   FaEnvelope,
+  FaSignOutAlt,
   FaImages,
-  FaSignOutAlt
+  FaNewspaper
 } from 'react-icons/fa';
 
 const AdminLayout = ({ children, title }) => {
@@ -47,6 +48,11 @@ const AdminLayout = ({ children, title }) => {
       path: '/admin/banners',
       icon: <FaImages />,
       label: 'Banner'
+    },
+    {
+      path: '/admin/posts',
+      icon: <FaNewspaper />,
+      label: 'Bài Viết'
     },
     {
       path: '/admin/contacts',

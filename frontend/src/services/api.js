@@ -93,6 +93,9 @@ export const roomAPI = {
 
   getRoomTypes: () =>
     api.get('/room-types'),
+
+  getHotRooms: () =>
+    api.get('/rooms/hot'),
 };
 
 /* =========================
@@ -266,6 +269,27 @@ export const uploadAPI = {
 export const bannerAPI = {
   getActiveBanners: () =>
     api.get('/banners/active'),
+};
+export const postAPI = {
+  getAll: () =>
+    api.get('/posts'),
+
+  getBySlug: (slug) =>
+    api.get(`/posts/${slug}`),
+};
+
+export const adminPostAPI = {
+  getAll: () =>
+    api.get('/admin/posts'),
+
+  create: (data) =>
+    api.post('/admin/posts', data),
+
+  update: (id, data) =>
+    api.put(`/admin/posts/${id}`, data),
+
+  delete: (id) =>
+    api.delete(`/admin/posts/${id}`),
 };
 
 export default api;

@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { roomAPI, bannerAPI } from '../services/api';
 import SearchBar from '../components/SearchBar';
 import RoomCard from '../components/RoomCard';
+import LatestRoomsSection from '../components/LatestRoomsSection';
+import HotRoomsSection from '../components/HotRoomsSection';
+import RoomTypeCircleSection from '../components/RoomTypeCircleSection';
+
 import {
   FaWifi,
   FaParking,
@@ -48,6 +52,7 @@ const HomePage = () => {
       setRooms(
         roomsRes.data
           .filter((room) => room.status === 'AVAILABLE')
+          .sort((a, b) => b.id - a.id)
           .slice(0, 6)
       );
 
@@ -198,10 +203,10 @@ const HomePage = () => {
 
       {/* Features Section */}
       <section
-        className="page"
+        className="features-section"
         style={{
           background: 'var(--white)',
-          padding: 'var(--spacing-3xl) 0'
+          padding: '70px 0 50px'
         }}
       >
         <div className="container">
@@ -273,63 +278,9 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* Featured Rooms Section */}
-      <section className="page">
-        <div className="container">
-          <div
-            style={{
-              textAlign: 'center',
-              marginBottom: 'var(--spacing-2xl)'
-            }}
-          >
-            <h2>Phòng Nổi Bật</h2>
-
-            <p
-              style={{
-                color: 'var(--gray-500)',
-                marginTop: 'var(--spacing-sm)'
-              }}
-            >
-              Đặt phòng ngay để nhận ưu đãi hấp dẫn
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="loading">
-              <div className="spinner"></div>
-              <p>Đang tải...</p>
-            </div>
-          ) : rooms.length > 0 ? (
-            <div className="room-grid">
-              {rooms.map((room) => (
-                <RoomCard
-                  key={room.id}
-                  room={room}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>Không có phòng nào khả dụng</p>
-            </div>
-          )}
-
-          <div
-            style={{
-              textAlign: 'center',
-              marginTop: 'var(--spacing-2xl)'
-            }}
-          >
-            <button
-              onClick={() => navigate('/rooms')}
-              className="btn btn-outline btn-lg"
-            >
-              Xem Tất Cả Phòng
-            </button>
-          </div>
-        </div>
-      </section>
+      <RoomTypeCircleSection />
+      <LatestRoomsSection />
+      <HotRoomsSection />
 
       {/* CTA Section */}
       <section
