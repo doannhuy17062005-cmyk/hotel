@@ -10,6 +10,28 @@ const RoomCard = ({ room }) => {
     }).format(price);
   };
 
+  const stripHtml = (html) => {
+    if (!html) {
+      return '';
+    }
+
+    return html.replace(/<[^>]+>/g, '');
+  };
+
+  const shortenText = (text, maxLength = 60) => {
+    if (!text) {
+      return '';
+    }
+
+    const cleanText = text.trim();
+
+    if (cleanText.length <= maxLength) {
+      return cleanText;
+    }
+
+    return cleanText.substring(0, maxLength).trim() + '...';
+  };
+
   const getStatusBadge = (status) => {
     switch (status) {
       case 'AVAILABLE':
@@ -50,8 +72,11 @@ const RoomCard = ({ room }) => {
             ? room.roomNumber
             : `Phòng ${room.roomNumber}`}
         </h3>
-        <p className="card-text" style={{ marginBottom: 'var(--spacing-md)', minHeight: '48px' }}>
-          {room.description || 'Phòng sang trọng với đầy đủ tiện nghi hiện đại'}
+        <p>
+          {shortenText(
+            stripHtml(room.description) || 'Phòng đầy đủ tiện nghi, phù hợp cho kỳ nghỉ của bạn',
+            65
+          )}
         </p>
         <div className="room-card-features">
           <span><FaUsers /> {room.capacity} người</span>

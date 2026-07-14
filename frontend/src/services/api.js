@@ -156,6 +156,22 @@ export const contactAPI = {
 ========================= */
 
 export const adminAPI = {
+    // Rooms
+  getAllRooms: () => api.get('/admin/rooms'),
+
+  // Users
+  getAllUsers: () =>
+    api.get('/admin/users'),
+
+  createUser: (data) =>
+    api.post('/admin/users', data),
+
+  updateUser: (id, data) =>
+    api.put(`/admin/users/${id}`, data),
+
+  deleteUser: (id) =>
+    api.delete(`/admin/users/${id}`),
+  
   /* ---------- Rooms ---------- */
 
   createRoom: (data) =>
@@ -290,6 +306,7 @@ export const adminPostAPI = {
 
   delete: (id) =>
     api.delete(`/admin/posts/${id}`),
+  
 };
 
 export default api;

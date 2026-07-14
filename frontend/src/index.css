@@ -2931,3 +2931,181 @@ box-shadow: 0 0 0 3px rgba(255, 15, 123, 0.18);
   cursor: not-allowed;
   opacity: 1;
 }
+/* ================================
+   ADMIN ROOM - CKEDITOR DESCRIPTION
+================================ */
+
+.room-description-editor {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #f4cfe0;
+}
+
+.room-description-editor .ck-editor__editable {
+  min-height: 220px;
+  padding: 16px !important;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.room-description-editor .ck-toolbar {
+  border: none !important;
+  border-bottom: 1px solid #f4cfe0 !important;
+  background: #fff7fb !important;
+}
+
+.room-description-editor .ck-content h1,
+.room-description-editor .ck-content h2,
+.room-description-editor .ck-content h3 {
+  color: var(--primary-dark);
+}
+
+.room-description-editor .ck-content p {
+  color: var(--primary-dark);
+}
+/* ================================
+   ROOM DETAIL - HTML DESCRIPTION
+================================ */
+
+.room-description-html {
+  color: var(--gray-600);
+  line-height: 1.85;
+  font-size: 1rem;
+}
+
+.room-description-html h1,
+.room-description-html h2,
+.room-description-html h3 {
+  color: var(--primary-dark);
+  margin: 18px 0 10px;
+}
+
+.room-description-html p {
+  margin-bottom: 12px;
+}
+
+.room-description-html ul,
+.room-description-html ol {
+  padding-left: 22px;
+  margin-bottom: 14px;
+}
+
+.room-description-html li {
+  margin-bottom: 6px;
+}
+
+.room-description-html img {
+  max-width: 100%;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+.admin-page .modal-content,
+.admin-page .modal {
+  width: 860px !important;
+  max-width: 92vw !important;
+}
+/* ================================
+   ADMIN ROOM FORM MODAL BIG
+================================ */
+
+.room-form-modal {
+  width: 950px !important;
+  max-width: 95vw !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  border-radius: 24px !important;
+}
+
+.room-modal-body {
+  padding: 30px 36px !important;
+}
+
+.room-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 30px;
+  align-items: start;
+}
+
+.room-form-left,
+.room-form-right {
+  min-width: 0;
+}
+
+.room-form-modal .form-group {
+  margin-bottom: 22px;
+}
+
+.room-description-editor {
+  width: 100%;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #f4cfe0;
+}
+
+.room-description-editor .ck.ck-editor {
+  width: 100% !important;
+}
+
+.room-description-editor .ck-editor__editable {
+  min-height: 260px !important;
+  padding: 16px !important;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.room-description-editor .ck-toolbar {
+  border: none !important;
+  border-bottom: 1px solid #f4cfe0 !important;
+  background: #fff7fb !important;
+}
+
+@media (max-width: 900px) {
+  .room-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .room-form-modal {
+    width: 95vw !important;
+  }
+}
+/* ================================
+   ADMIN USER MANAGEMENT
+================================ */
+
+.user-form-modal {
+  width: 720px !important;
+  max-width: 92vw !important;
+  border-radius: 24px !important;
+}
+
+.status-badge.admin-role,
+.status-badge.user-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.status-badge.admin-role {
+  background: #ffe3ef;
+  color: #e60073;
+  border: 1px solid #ffc2dc;
+}
+
+.status-badge.user-role {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}

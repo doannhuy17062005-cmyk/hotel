@@ -4,6 +4,7 @@ import {
   FaHotel,
   FaChartPie,
   FaBed,
+  FaUsers,
   FaThLarge,
   FaCalendarCheck,
   FaEnvelope,
@@ -23,6 +24,11 @@ const AdminLayout = ({ children, title }) => {
   };
 
   const menuItems = [
+    {
+      path: '/admin/users',
+      icon: <FaUsers />,
+      label: 'Người Dùng'
+    },
     {
       path: '/admin',
       icon: <FaChartPie />,

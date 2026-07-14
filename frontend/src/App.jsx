@@ -33,6 +33,8 @@ import BookingManagement from './pages/admin/BookingManagement';
 import AdminContactsPage from './pages/admin/AdminContactsPage';
 import AdminBannerPage from './pages/admin/AdminBannerPage';
 
+import UserManagement from './pages/admin/UserManagement';
+
 import AdminPostPage from './pages/admin/AdminPostPage';
 
 // Chatbox (rule-based, no AI)
@@ -132,6 +134,11 @@ function App() {
             <ForgotPasswordPage />
           )
         } />
+        <Route path="/admin/users" element={
+        <ProtectedRoute adminOnly>
+          <UserManagement />
+        </ProtectedRoute>
+      } />
 
         <Route path="/reset-password" element={
           user?.role === 'ADMIN' ? (

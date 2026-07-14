@@ -115,9 +115,17 @@ const RoomDetailPage = () => {
 
             <div style={{ marginBottom: 'var(--spacing-xl)' }}>
               <h3 style={{ marginBottom: 'var(--spacing-md)' }}>Mô Tả</h3>
-              <p style={{ color: 'var(--gray-600)', lineHeight: 1.8 }}>
-                {room.description || 'Phòng sang trọng với đầy đủ tiện nghi hiện đại, view đẹp và không gian thoáng đãng. Phù hợp cho cả công tác và nghỉ dưỡng.'}
-              </p>
+
+              {room.description ? (
+                <div
+                  className="room-description-html"
+                  dangerouslySetInnerHTML={{ __html: room.description }}
+                />
+              ) : (
+                <p style={{ color: 'var(--gray-600)', lineHeight: 1.8 }}>
+                  Phòng sang trọng với đầy đủ tiện nghi hiện đại, view đẹp và không gian thoáng đãng. Phù hợp cho cả công tác và nghỉ dưỡng.
+                </p>
+              )}
             </div>
 
             <div style={{ marginBottom: 'var(--spacing-xl)' }}>

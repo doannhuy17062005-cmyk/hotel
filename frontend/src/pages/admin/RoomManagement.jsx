@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import AdminLayout from './AdminLayout';
 import { roomAPI, adminAPI, uploadAPI } from '../../services/api';
 import { toast } from 'react-toastify';
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 import {
   FaPlus,
   FaEdit,
@@ -539,9 +541,15 @@ const RoomManagement = () => {
           onClick={() => setShowModal(false)}
         >
           <div
-            className="modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+              className="modal room-form-modal"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '950px',
+                maxWidth: '95vw',
+                maxHeight: '90vh',
+                overflowY: 'auto'
+              }}
+            >
             <div className="modal-header">
               <h3 className="modal-title">
                 {editingRoom ? 'Sửa Phòng' : 'Thêm Phòng Mới'}
@@ -555,223 +563,225 @@ const RoomManagement = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                <div className="form-group">
-                  <label className="form-label">Số Phòng *</label>
+<form onSubmit={handleSubmit}>
+  <div className="modal-body room-modal-body">
+    <div className="room-form-grid">
+      <div className="room-form-left">
+        <div className="form-group">
+          <label className="form-label">Số Phòng *</label>
 
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.roomNumber}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        roomNumber: e.target.value
-                      })
-                    }
-                    required
-                  />
-                </div>
+          <input
+            type="text"
+            className="form-input"
+            value={formData.roomNumber}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                roomNumber: e.target.value
+              })
+            }
+            required
+          />
+        </div>
 
-                <div className="form-group">
-                  <label className="form-label">Loại Phòng *</label>
+        <div className="form-group">
+          <label className="form-label">Loại Phòng *</label>
 
-                  <select
-                    className="form-select"
-                    value={formData.roomTypeId}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        roomTypeId: e.target.value
-                      })
-                    }
-                    required
-                  >
-                    {roomTypes.map((type) => (
-                      <option
-                        key={type.id}
-                        value={type.id}
-                      >
-                        {type.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+          <select
+            className="form-select"
+            value={formData.roomTypeId}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                roomTypeId: e.target.value
+              })
+            }
+            required
+          >
+            {roomTypes.map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-                <div
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 'var(--spacing-md)'
+          }}
+        >
+          <div className="form-group">
+            <label className="form-label">Giá (VNĐ) *</label>
+
+            <input
+              type="number"
+              className="form-input"
+              value={formData.price}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  price: e.target.value
+                })
+              }
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Sức Chứa *</label>
+
+            <input
+              type="number"
+              className="form-input"
+              value={formData.capacity}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  capacity: parseInt(e.target.value)
+                })
+              }
+              min="1"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Mô Tả</label>
+
+          <div className="ckeditor-wrapper room-description-editor">
+            <CKEditor
+              editor={ClassicEditor}
+              data={formData.description || ''}
+              onChange={(event, editor) => {
+                const data = editor.getData();
+
+                setFormData((prev) => ({
+                  ...prev,
+                  description: data
+                }));
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="room-form-right">
+        <div className="form-group">
+          <label className="form-label">Hình Ảnh</label>
+
+          <div
+            style={{
+              border: '2px dashed var(--border)',
+              borderRadius: 'var(--radius-md)',
+              padding: 'var(--spacing-md)',
+              textAlign: 'center',
+              backgroundColor: 'var(--bg-secondary)',
+              cursor: 'pointer',
+              position: 'relative'
+            }}
+          >
+            <input
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+              onChange={handleImageChange}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                opacity: 0,
+                cursor: 'pointer'
+              }}
+            />
+
+            {imagePreview ? (
+              <div>
+                <img
+                  src={imagePreview}
+                  alt="Preview"
                   style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: 'var(--spacing-md)'
+                    maxWidth: '100%',
+                    maxHeight: '260px',
+                    borderRadius: 'var(--radius-sm)',
+                    marginBottom: 'var(--spacing-sm)'
+                  }}
+                />
+
+                <p
+                  style={{
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.85rem'
                   }}
                 >
-                  <div className="form-group">
-                    <label className="form-label">
-                      Giá (VNĐ) *
-                    </label>
-
-                    <input
-                      type="number"
-                      className="form-input"
-                      value={formData.price}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          price: e.target.value
-                        })
-                      }
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">
-                      Sức Chứa *
-                    </label>
-
-                    <input
-                      type="number"
-                      className="form-input"
-                      value={formData.capacity}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          capacity: parseInt(e.target.value)
-                        })
-                      }
-                      min="1"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Mô Tả</label>
-
-                  <textarea
-                    className="form-textarea"
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        description: e.target.value
-                      })
-                    }
-                    rows="3"
-                  ></textarea>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Hình Ảnh</label>
-
-                  <div
-                    style={{
-                      border: '2px dashed var(--border)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: 'var(--spacing-md)',
-                      textAlign: 'center',
-                      backgroundColor: 'var(--bg-secondary)',
-                      cursor: 'pointer',
-                      position: 'relative'
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                      onChange={handleImageChange}
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        opacity: 0,
-                        cursor: 'pointer'
-                      }}
-                    />
-
-                    {imagePreview ? (
-                      <div>
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          style={{
-                            maxWidth: '100%',
-                            maxHeight: '200px',
-                            borderRadius: 'var(--radius-sm)',
-                            marginBottom: 'var(--spacing-sm)'
-                          }}
-                        />
-
-                        <p
-                          style={{
-                            color: 'var(--text-secondary)',
-                            fontSize: '0.85rem'
-                          }}
-                        >
-                          Click để thay đổi ảnh
-                        </p>
-                      </div>
-                    ) : (
-                      <div style={{ padding: 'var(--spacing-lg)' }}>
-                        <FaImage
-                          style={{
-                            fontSize: '2rem',
-                            color: 'var(--text-secondary)',
-                            marginBottom: 'var(--spacing-sm)'
-                          }}
-                        />
-
-                        <p style={{ color: 'var(--text-secondary)' }}>
-                          Click hoặc kéo thả ảnh vào đây
-                        </p>
-
-                        <p
-                          style={{
-                            color: 'var(--text-muted)',
-                            fontSize: '0.8rem'
-                          }}
-                        >
-                          Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 10MB)
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  Click để thay đổi ảnh
+                </p>
               </div>
+            ) : (
+              <div style={{ padding: 'var(--spacing-lg)' }}>
+                <FaImage
+                  style={{
+                    fontSize: '2rem',
+                    color: 'var(--text-secondary)',
+                    marginBottom: 'var(--spacing-sm)'
+                  }}
+                />
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="btn btn-ghost"
-                >
-                  Hủy
-                </button>
+                <p style={{ color: 'var(--text-secondary)' }}>
+                  Click hoặc kéo thả ảnh vào đây
+                </p>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={uploading}
+                <p
+                  style={{
+                    color: 'var(--text-muted)',
+                    fontSize: '0.8rem'
+                  }}
                 >
-                  {uploading ? (
-                    <>
-                      <FaSpinner
-                        className="spinner"
-                        style={{
-                          animation: 'spin 1s linear infinite',
-                          marginRight: '8px'
-                        }}
-                      />
-                      Đang tải lên...
-                    </>
-                  ) : (
-                    editingRoom ? 'Cập Nhật' : 'Thêm Mới'
-                  )}
-                </button>
+                  Hỗ trợ: JPG, PNG, GIF, WebP (tối đa 10MB)
+                </p>
               </div>
-            </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div className="modal-footer">
+    <button
+      type="button"
+      onClick={() => setShowModal(false)}
+      className="btn btn-ghost"
+    >
+      Hủy
+    </button>
+
+    <button
+      type="submit"
+      className="btn btn-primary"
+      disabled={uploading}
+    >
+      {uploading ? (
+        <>
+          <FaSpinner
+            className="spinner"
+            style={{
+              animation: 'spin 1s linear infinite',
+              marginRight: '8px'
+            }}
+          />
+          Đang tải lên...
+        </>
+      ) : (
+        editingRoom ? 'Cập Nhật' : 'Thêm Mới'
+      )}
+    </button>
+  </div>
+</form>
           </div>
         </div>
       )}
