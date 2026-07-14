@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { roomAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { FaUsers, FaBed, FaWifi, FaTv, FaSnowflake, FaCoffee, FaCheck } from 'react-icons/fa';
 
 const RoomDetailPage = () => {
+  const location = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -44,11 +45,14 @@ const RoomDetailPage = () => {
   };
 
   const handleBooking = () => {
+    const currentSearch = location.search || '';
+
     if (!user) {
-      navigate('/login');
+      navigate(`/login${currentSearch}`);
       return;
     }
-    navigate(`/booking/${room.id}`);
+
+    navigate(`/booking/${room.id}${currentSearch}`);
   };
 
   const amenities = [
@@ -150,9 +154,9 @@ const RoomDetailPage = () => {
                   <span style={{ color: 'var(--gray-500)' }}>/ đêm</span>
                 </div>
 
-                <div style={{ 
-                  display: 'flex', 
-                  gap: 'var(--spacing-lg)', 
+                <div style={{
+                  display: 'flex',
+                  gap: 'var(--spacing-lg)',
                   marginBottom: 'var(--spacing-lg)',
                   padding: 'var(--spacing-md)',
                   background: 'var(--gray-50)',
@@ -181,8 +185,8 @@ const RoomDetailPage = () => {
                 </div>
 
                 {room.status === 'AVAILABLE' ? (
-                  <button 
-                    onClick={handleBooking} 
+                  <button
+                    onClick={handleBooking}
                     className="btn btn-secondary btn-lg"
                     style={{ width: '100%' }}
                   >

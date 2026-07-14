@@ -1,19 +1,23 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { roomAPI, bookingAPI } from '../services/api';
 import { toast } from 'react-toastify';
 import { FaCalendar, FaUsers, FaCreditCard } from 'react-icons/fa';
 
 const BookingPage = () => {
+  const [searchParams] = useSearchParams();
+  const lockedCheckIn = !!searchParams.get('checkIn');
+  const lockedCheckOut = !!searchParams.get('checkOut');
+  const lockedGuests = !!searchParams.get('guests');
   const { roomId } = useParams();
   const navigate = useNavigate();
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    checkInDate: '',
-    checkOutDate: '',
-    numGuests: 1,
+    checkInDate: searchParams.get('checkIn') || '',
+    checkOutDate: searchParams.get('checkOut') || '',
+    numGuests: Number(searchParams.get('guests')) || 1,
     paymentMethod: 'CASH'
   });
   const [totalPrice, setTotalPrice] = useState(0);
@@ -40,19 +44,23 @@ const BookingPage = () => {
   };
 
   const calculatePrice = () => {
-    if (formData.checkInDate && formData.checkOutDate && room) {
-      const checkIn = new Date(formData.checkInDate);
-      const checkOut = new Date(formData.checkOutDate);
-      const diffTime = checkOut - checkIn;
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
-      if (diffDays > 0) {
-        setNights(diffDays);
-        setTotalPrice(diffDays * room.price);
-      } else {
-        setNights(0);
-        setTotalPrice(0);
-      }
+    if (!formData.checkInDate || !formData.checkOutDate || !room) {
+      setNights(0);
+      setTotalPrice(0);
+      return;
+    }
+
+    const checkIn = new Date(formData.checkInDate);
+    const checkOut = new Date(formData.checkOutDate);
+    const diffTime = checkOut - checkIn;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays > 0) {
+      setNights(diffDays);
+      setTotalPrice(diffDays * room.price);
+    } else {
+      setNights(0);
+      setTotalPrice(0);
     }
   };
 
@@ -75,7 +83,7 @@ const BookingPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (nights <= 0) {
       toast.error('Vui lòng chọn ngày hợp lệ');
       return;
@@ -95,7 +103,7 @@ const BookingPage = () => {
         numGuests: formData.numGuests,
         paymentMethod: formData.paymentMethod
       });
-      
+
       // Nếu có paymentUrl (thanh toán online) -> redirect đến VNPay
       if (response.data.paymentUrl) {
         toast.info('Đang chuyển đến trang thanh toán...');
@@ -147,7 +155,7 @@ const BookingPage = () => {
           <div className="card">
             <div className="card-body">
               <h3 style={{ marginBottom: 'var(--spacing-xl)' }}>Thông Tin Đặt Phòng</h3>
-              
+
               <form onSubmit={handleSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-md)' }}>
                   <div className="form-group">
@@ -158,10 +166,11 @@ const BookingPage = () => {
                     <input
                       type="date"
                       className="form-input"
-                      value={formData.checkInDate}
-                      onChange={(e) => setFormData({ ...formData, checkInDate: e.target.value })}
-                      min={today}
+                      value={formData.checkOutDate}
+                      onChange={(e) => setFormData({ ...formData, checkOutDate: e.target.value })}
+                      min={formData.checkInDate || today}
                       required
+                      disabled={lockedCheckOut}
                     />
                   </div>
 
@@ -173,10 +182,11 @@ const BookingPage = () => {
                     <input
                       type="date"
                       className="form-input"
-                      value={formData.checkOutDate}
-                      onChange={(e) => setFormData({ ...formData, checkOutDate: e.target.value })}
-                      min={formData.checkInDate || today}
+                      value={formData.checkInDate}
+                      onChange={(e) => setFormData({ ...formData, checkInDate: e.target.value })}
+                      min={today}
                       required
+                      disabled={lockedCheckIn}
                     />
                   </div>
                 </div>
@@ -191,11 +201,25 @@ const BookingPage = () => {
                     value={formData.numGuests}
                     onChange={(e) => setFormData({ ...formData, numGuests: parseInt(e.target.value) })}
                     required
+                    disabled={lockedGuests}
                   >
+
                     {Array.from({ length: room.capacity }, (_, i) => i + 1).map(n => (
                       <option key={n} value={n}>{n} người</option>
                     ))}
                   </select>
+                  {(lockedCheckIn || lockedCheckOut || lockedGuests) && (
+                    <p
+                      style={{
+                        marginTop: '10px',
+                        color: 'var(--primary)',
+                        fontSize: '0.9rem',
+                        fontWeight: 600
+                      }}
+                    >
+                      Thông tin ngày và số khách đã được lấy từ bước tìm phòng trước đó.
+                    </p>
+                  )}
                 </div>
 
                 <div className="form-group">
@@ -213,8 +237,8 @@ const BookingPage = () => {
                   </select>
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="btn btn-secondary btn-lg"
                   style={{ width: '100%', marginTop: 'var(--spacing-lg)' }}
                   disabled={submitting || nights <= 0}
@@ -238,8 +262,8 @@ const BookingPage = () => {
                   {room.roomTypeName}
                 </span>
                 <h3>Phòng {room.roomNumber}</h3>
-                
-                <div style={{ 
+
+                <div style={{
                   marginTop: 'var(--spacing-lg)',
                   padding: 'var(--spacing-md)',
                   background: 'var(--gray-50)',

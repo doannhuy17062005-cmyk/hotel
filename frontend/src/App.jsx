@@ -9,6 +9,9 @@ import Footer from './components/Footer';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+
 // Customer Pages
 import HomePage from './pages/HomePage';
 import RoomsPage from './pages/RoomsPage';
@@ -28,14 +31,23 @@ import RoomManagement from './pages/admin/RoomManagement';
 import RoomTypeManagement from './pages/admin/RoomTypeManagement';
 import BookingManagement from './pages/admin/BookingManagement';
 import AdminContactsPage from './pages/admin/AdminContactsPage';
+import AdminBannerPage from './pages/admin/AdminBannerPage';
+
+import AdminPostPage from './pages/admin/AdminPostPage';
 
 // Chatbox (rule-based, no AI)
 import ChatWidget from './components/ChatWidget';
 
+import AdminPostCreatePage from './pages/admin/AdminPostCreatePage';
+import AdminPostEditPage from './pages/admin/AdminPostEditPage';
+
+import NewsPage from './pages/NewsPage';
+import PostDetailPage from './pages/PostDetailPage';
+
 // Component chặn admin truy cập trang user
 const BlockAdmin = ({ children }) => {
   const { user, loading } = useAuth();
-  
+
   if (loading) {
     return (
       <div className="loading">
@@ -44,19 +56,19 @@ const BlockAdmin = ({ children }) => {
       </div>
     );
   }
-  
+
   // Nếu là admin -> redirect về trang admin
   if (user?.role === 'ADMIN') {
     return <Navigate to="/admin" replace />;
   }
-  
+
   return children;
 };
 
 // Protected Route Component - yêu cầu đăng nhập
 const ProtectedRoute = ({ children, adminOnly = false, userOnly = false }) => {
   const { user, loading } = useAuth();
-  
+
   if (loading) {
     return (
       <div className="loading">
@@ -65,7 +77,7 @@ const ProtectedRoute = ({ children, adminOnly = false, userOnly = false }) => {
       </div>
     );
   }
-  
+
   // Chưa đăng nhập
   if (!user) {
     if (adminOnly) {
@@ -73,17 +85,17 @@ const ProtectedRoute = ({ children, adminOnly = false, userOnly = false }) => {
     }
     return <Navigate to="/login" replace />;
   }
-  
+
   // Yêu cầu admin nhưng user không phải admin
   if (adminOnly && user.role !== 'ADMIN') {
     return <Navigate to="/" replace />;
   }
-  
+
   // Yêu cầu user nhưng đang là admin -> redirect về admin
   if (userOnly && user.role === 'ADMIN') {
     return <Navigate to="/admin" replace />;
   }
-  
+
   return children;
 };
 
@@ -110,7 +122,27 @@ function App() {
             <RegisterPage />
           )
         } />
-        
+
+        <Route path="/forgot-password" element={
+          user?.role === 'ADMIN' ? (
+            <Navigate to="/admin" replace />
+          ) : user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <ForgotPasswordPage />
+          )
+        } />
+
+        <Route path="/reset-password" element={
+          user?.role === 'ADMIN' ? (
+            <Navigate to="/admin" replace />
+          ) : user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <ResetPasswordPage />
+          )
+        } />
+
         {/* Admin Login - Riêng biệt */}
         <Route path="/admin/login" element={
           user ? (
@@ -119,7 +151,7 @@ function App() {
             <AdminLoginPage />
           )
         } />
-        
+
         {/* User Pages - Admin bị chặn hoàn toàn */}
         <Route path="/" element={
           <BlockAdmin>
@@ -156,7 +188,21 @@ function App() {
             <Footer />
           </BlockAdmin>
         } />
-        
+          <Route path="/news" element={
+            <BlockAdmin>
+              <Navbar />
+              <NewsPage />
+              <Footer />
+            </BlockAdmin>
+          } />
+
+          <Route path="/news/:slug" element={
+            <BlockAdmin>
+              <Navbar />
+              <PostDetailPage />
+              <Footer />
+            </BlockAdmin>
+          } />
         {/* Payment Result - public route for VNPay callback */}
         <Route path="/payment/result" element={
           <>
@@ -165,7 +211,7 @@ function App() {
             <Footer />
           </>
         } />
-        
+
         {/* Protected User Routes - yêu cầu đăng nhập + chặn admin */}
         <Route path="/booking/:roomId" element={
           <ProtectedRoute userOnly>
@@ -174,6 +220,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/my-bookings" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -181,6 +228,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/profile" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -188,6 +236,7 @@ function App() {
             <Footer />
           </ProtectedRoute>
         } />
+
         <Route path="/notifications" element={
           <ProtectedRoute userOnly>
             <Navbar />
@@ -202,27 +251,55 @@ function App() {
             <AdminDashboard />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/rooms" element={
           <ProtectedRoute adminOnly>
             <RoomManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/room-types" element={
           <ProtectedRoute adminOnly>
             <RoomTypeManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/bookings" element={
           <ProtectedRoute adminOnly>
             <BookingManagement />
           </ProtectedRoute>
         } />
+
         <Route path="/admin/contacts" element={
-        <ProtectedRoute adminOnly>
-          <AdminContactsPage />
-        </ProtectedRoute>
+          <ProtectedRoute adminOnly>
+            <AdminContactsPage />
+          </ProtectedRoute>
         } />
-        
+
+        <Route path="/admin/banners" element={
+          <ProtectedRoute adminOnly>
+            <AdminBannerPage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostPage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts/create" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostCreatePage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/posts/edit/:id" element={
+          <ProtectedRoute adminOnly>
+            <AdminPostEditPage />
+          </ProtectedRoute>
+        } />
+
         {/* Catch all - redirect admin về /admin, user về / */}
         <Route path="*" element={
           user?.role === 'ADMIN' ? <Navigate to="/admin" replace /> : <Navigate to="/" replace />

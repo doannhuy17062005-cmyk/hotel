@@ -7,7 +7,9 @@ import {
   FaThLarge,
   FaCalendarCheck,
   FaEnvelope,
-  FaSignOutAlt
+  FaSignOutAlt,
+  FaImages,
+  FaNewspaper
 } from 'react-icons/fa';
 
 const AdminLayout = ({ children, title }) => {
@@ -36,10 +38,21 @@ const AdminLayout = ({ children, title }) => {
       icon: <FaThLarge />,
       label: 'Loại Phòng'
     },
-    {
+    
+{
       path: '/admin/bookings',
       icon: <FaCalendarCheck />,
       label: 'Đặt Phòng'
+    },
+    {
+      path: '/admin/banners',
+      icon: <FaImages />,
+      label: 'Banner'
+    },
+    {
+      path: '/admin/posts',
+      icon: <FaNewspaper />,
+      label: 'Bài Viết'
     },
     {
       path: '/admin/contacts',
@@ -53,7 +66,7 @@ const AdminLayout = ({ children, title }) => {
       <aside className="admin-sidebar">
         <div className="admin-sidebar-logo">
           <FaHotel style={{ marginRight: '8px' }} />
-          Luxury<span>Hotel</span>
+          Nhuyi<span>Hotel</span>
         </div>
 
         <nav>
@@ -68,9 +81,8 @@ const AdminLayout = ({ children, title }) => {
                 <li key={item.path}>
                   <Link
                     to={item.path}
-                    className={`admin-sidebar-link ${
-                      isActive ? 'active' : ''
-                    }`}
+                    className={`admin-sidebar-link ${isActive ? 'active' : ''
+                      }`}
                   >
                     {item.icon}
                     {item.label}

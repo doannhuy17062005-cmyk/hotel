@@ -70,6 +70,12 @@ export const authAPI = {
 
   updateProfile: (data) =>
     api.put('/user/profile', data),
+
+  forgotPassword: (data) =>
+    api.post('/auth/forgot-password', data),
+
+  resetPassword: (data) =>
+    api.post('/auth/reset-password', data),
 };
 
 /* =========================
@@ -87,6 +93,9 @@ export const roomAPI = {
 
   getRoomTypes: () =>
     api.get('/room-types'),
+
+  getHotRooms: () =>
+    api.get('/rooms/hot'),
 };
 
 /* =========================
@@ -213,6 +222,22 @@ export const adminAPI = {
     api.put(`/admin/contacts/${id}/reply`, {
       reply,
     }),
+  /* ---------- Banners ---------- */
+
+  getAllBanners: () =>
+    api.get('/admin/banners'),
+
+  createBanner: (data) =>
+    api.post('/admin/banners', data),
+
+  updateBanner: (id, data) =>
+    api.put(`/admin/banners/${id}`, data),
+
+  deleteBanner: (id) =>
+    api.delete(`/admin/banners/${id}`),
+
+  toggleBanner: (id) =>
+    api.put(`/admin/banners/${id}/toggle`),
 };
 
 /* =========================
@@ -236,6 +261,35 @@ export const uploadAPI = {
     api.delete('/upload/image', {
       params: { url },
     }),
+};
+/* =========================
+   BANNER API
+========================= */
+
+export const bannerAPI = {
+  getActiveBanners: () =>
+    api.get('/banners/active'),
+};
+export const postAPI = {
+  getAll: () =>
+    api.get('/posts'),
+
+  getBySlug: (slug) =>
+    api.get(`/posts/${slug}`),
+};
+
+export const adminPostAPI = {
+  getAll: () =>
+    api.get('/admin/posts'),
+
+  create: (data) =>
+    api.post('/admin/posts', data),
+
+  update: (id, data) =>
+    api.put(`/admin/posts/${id}`, data),
+
+  delete: (id) =>
+    api.delete(`/admin/posts/${id}`),
 };
 
 export default api;

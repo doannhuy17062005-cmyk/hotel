@@ -152,7 +152,7 @@ const Navbar = () => {
           className="navbar-logo"
         >
           <FaHotel />
-          Luxury<span>Hotel</span>
+          Nhuyi<span>Hotel</span>
         </Link>
 
         <ul className="navbar-menu">
@@ -199,7 +199,18 @@ const Navbar = () => {
               Liên Hệ
             </Link>
           </li>
-
+            <li>
+              <Link
+                to="/news"
+                className={`navbar-link ${
+                  isActive('/news') || location.pathname.startsWith('/news/')
+                    ? 'active'
+                    : ''
+                }`}
+              >
+                Cẩm Nang Villa
+              </Link>
+            </li>
           {isAdmin() && (
             <li>
               <Link
@@ -426,7 +437,14 @@ const Navbar = () => {
           >
             Giới Thiệu
           </Link>
-
+          <Link
+            to="/news"
+            onClick={() =>
+              setMobileMenuOpen(false)
+            }
+          >
+            Cẩm Nang Villa
+          </Link>
           <Link
             to="/contact"
             onClick={() =>
