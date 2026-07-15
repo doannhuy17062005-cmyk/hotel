@@ -9,7 +9,9 @@ import {
   FaTrash,
   FaTimes,
   FaUserShield,
-  FaUser
+  FaUser,
+  FaLock,
+  FaUnlock
 } from 'react-icons/fa';
 
 const UserManagement = () => {
@@ -19,6 +21,7 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [formData, setFormData] = useState({
     email: '',
@@ -114,9 +117,13 @@ const UserManagement = () => {
       return;
     }
 
+    if (!editingUser && !formData.password.trim()) {
+      toast.warning('Vui lòng nhập mật khẩu');
+      return;
+    }
+
     const submitData = {
-      ...formData,
-      password: editingUser ? formData.password : '123456'
+      ...formData
     };
 
     try {
@@ -125,7 +132,7 @@ const UserManagement = () => {
         toast.success('Cập nhật người dùng thành công');
       } else {
         await adminAPI.createUser(submitData);
-        toast.success('Thêm người dùng thành công. Mật khẩu mặc định là 123456');
+        toast.success('Thêm người dùng thành công');
       }
 
       closeModal();
@@ -133,6 +140,36 @@ const UserManagement = () => {
     } catch (error) {
       console.error('Lỗi lưu người dùng:', error);
       toast.error(error.response?.data?.message || 'Không thể lưu người dùng');
+    }
+  };
+
+  const handleToggleLock = async (selectedUser) => {
+    if (selectedUser.role === 'ADMIN') {
+      toast.warning('Không được khóa tài khoản Admin');
+      return;
+    }
+
+    if (currentUser?.email === selectedUser.email) {
+      toast.warning('Không được khóa tài khoản đang đăng nhập');
+      return;
+    }
+
+    const action = selectedUser.locked ? 'mở khóa' : 'khóa';
+    const confirmAction = window.confirm(
+      `Bạn có chắc muốn ${action} người dùng "${selectedUser.email}" không?`
+    );
+
+    if (!confirmAction) return;
+
+    try {
+      await adminAPI.toggleLockUser(selectedUser.id);
+      toast.success(`${action.charAt(0).toUpperCase() + action.slice(1)} người dùng thành công`);
+      fetchUsers();
+    } catch (error) {
+      console.error(`Lỗi ${action} người dùng:`, error);
+      toast.error(
+        error.response?.data?.message || `Không thể ${action} người dùng`
+      );
     }
   };
 
@@ -168,6 +205,14 @@ const UserManagement = () => {
     }
   };
 
+  const filteredUsers = users.filter((user) => {
+    const searchLower = searchTerm.toLowerCase();
+    const nameMatch = user.fullName?.toLowerCase().includes(searchLower) || false;
+    const emailMatch = user.email?.toLowerCase().includes(searchLower) || false;
+    const phoneMatch = user.phone?.toLowerCase().includes(searchLower) || false;
+    return nameMatch || emailMatch || phoneMatch;
+  });
+
   return (
     <AdminLayout>
       <div className="admin-page">
@@ -178,15 +223,25 @@ const UserManagement = () => {
               Thêm, sửa, xóa và phân quyền tài khoản người dùng trong hệ thống
             </p>
           </div>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={openCreateModal}
-          >
-            <FaPlus />
-            Thêm Người Dùng
-          </button>
+          
+          <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Tìm theo tên, email, số điện thoại..." 
+              className="form-input"
+              style={{ width: '300px' }}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={openCreateModal}
+            >
+              <FaPlus />
+              Thêm Người Dùng
+            </button>
+          </div>
         </div>
 
         <div className="admin-table-card">
@@ -210,8 +265,8 @@ const UserManagement = () => {
               </thead>
 
               <tbody>
-                {users.length > 0 ? (
-                  users.map((user) => {
+                {filteredUsers.length > 0 ? (
+                  filteredUsers.map((user) => {
                     const isAdmin = user.role === 'ADMIN';
                     const isCurrentUser = currentUser?.email === user.email;
                     const disableDelete = isAdmin || isCurrentUser;
@@ -244,7 +299,7 @@ const UserManagement = () => {
                             ) : (
                               <>
                                 <FaUser />
-                                Khách hàng
+                                Khách hàng {user.locked ? '(Đã khóa)' : ''}
                               </>
                             )}
                           </span>
@@ -269,21 +324,36 @@ const UserManagement = () => {
                               <FaEdit />
                             </button>
 
-                            <button
-                              type="button"
-                              className="action-btn delete"
-                              onClick={() => handleDelete(user)}
-                              title={
-                                isAdmin
-                                  ? 'Không được xóa Admin'
-                                  : isCurrentUser
-                                    ? 'Không được xóa tài khoản đang đăng nhập'
-                                    : 'Xóa người dùng'
-                              }
-                              disabled={disableDelete}
-                            >
-                              <FaTrash />
-                            </button>
+                            {!isAdmin && (
+                              <>
+                                <button
+                                  type="button"
+                                  className={`action-btn ${user.locked ? 'success' : 'warning'}`}
+                                  onClick={() => handleToggleLock(user)}
+                                  title={
+                                    isCurrentUser
+                                      ? 'Không được khóa tài khoản đang đăng nhập'
+                                      : user.locked ? 'Mở khóa người dùng' : 'Khóa người dùng'
+                                  }
+                                  disabled={isCurrentUser}
+                                >
+                                  {user.locked ? <FaUnlock /> : <FaLock />}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="action-btn delete"
+                                  onClick={() => handleDelete(user)}
+                                  title={
+                                    isCurrentUser
+                                      ? 'Không được xóa tài khoản đang đăng nhập'
+                                      : 'Xóa người dùng'
+                                  }
+                                  disabled={isCurrentUser}
+                                >
+                                  <FaTrash />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -360,7 +430,21 @@ const UserManagement = () => {
                     />
                   </div>
 
-                  {editingUser ? (
+                  {!editingUser ? (
+                    <div className="form-group">
+                      <label className="form-label">Mật Khẩu *</label>
+
+                      <input
+                        type="password"
+                        name="password"
+                        className="form-input"
+                        value={formData.password}
+                        onChange={handleChange}
+                        placeholder="Nhập mật khẩu"
+                        required
+                      />
+                    </div>
+                  ) : (
                     <div className="form-group">
                       <label className="form-label">Mật Khẩu Mới</label>
 
@@ -376,20 +460,6 @@ const UserManagement = () => {
                       <small style={{ color: 'var(--gray-500)' }}>
                         Nếu không muốn đổi mật khẩu, hãy để trống ô này.
                       </small>
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        padding: '12px 14px',
-                        background: '#fff1f7',
-                        border: '1px solid #f3bfd6',
-                        borderRadius: '12px',
-                        color: 'var(--primary)',
-                        fontWeight: 700,
-                        marginBottom: '18px'
-                      }}
-                    >
-                      Mật khẩu mặc định khi tạo mới là: 123456
                     </div>
                   )}
 

@@ -9,6 +9,7 @@ const RoomTypeManagement = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingType, setEditingType] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -84,12 +85,27 @@ const RoomTypeManagement = () => {
     }
   };
 
+  const filteredRoomTypes = roomTypes.filter(type => 
+    type.name?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <AdminLayout title="Quản Lý Loại Phòng">
-      <div style={{ marginBottom: 'var(--spacing-lg)', display: 'flex', justifyContent: 'flex-end' }}>
-        <button onClick={() => handleOpenModal()} className="btn btn-primary">
-          <FaPlus /> Thêm Loại Phòng
-        </button>
+      <div style={{ marginBottom: 'var(--spacing-lg)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div></div>
+        <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Tìm theo tên loại phòng..."
+            className="form-input"
+            style={{ width: '250px' }}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button onClick={() => handleOpenModal()} className="btn btn-primary">
+            <FaPlus /> Thêm Loại Phòng
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -109,8 +125,9 @@ const RoomTypeManagement = () => {
               </tr>
             </thead>
             <tbody>
-              {roomTypes.map(type => (
-                <tr key={type.id}>
+              {filteredRoomTypes.length > 0 ? (
+                filteredRoomTypes.map(type => (
+                  <tr key={type.id}>
                   <td>{type.id}</td>
                   <td><strong>{type.name}</strong></td>
                   <td style={{ maxWidth: '300px' }}>{type.description || '-'}</td>
@@ -126,7 +143,12 @@ const RoomTypeManagement = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '30px' }}>Không tìm thấy loại phòng nào.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

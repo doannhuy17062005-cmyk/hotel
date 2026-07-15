@@ -42,8 +42,13 @@ public class User {
      */
     private LocalDateTime resetPasswordTokenExpiry;
     
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean locked = false;
+    
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private Role role = Role.USER;
     
     @Column(updatable = false)

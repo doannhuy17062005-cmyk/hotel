@@ -69,11 +69,16 @@ function parseDateLoose(raw) {
   }
 
   // dd/mm(/yyyy) or dd-mm(-yyyy)
-  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?$/);
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
   if (m) {
     const day = parseInt(m[1], 10);
     const month = parseInt(m[2], 10);
     let year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+    
+    // Nếu nhập 2 số (ví dụ 26 -> 2026)
+    if (year < 100) {
+      year += 2000;
+    }
 
     let d = new Date(year, month - 1, day);
     // Nếu không nhập năm và ngày đã qua -> auto +1 năm
@@ -94,6 +99,8 @@ function extractSearchIntent(message) {
   const wantsRoomTypes = /(lo\u1ea1i ph\u00f2ng|h\u1ea1ng ph\u00f2ng|room\s*types?)/i.test(m);
   const wantsFeatured = /(ph\u00f2ng g\u1ee3i \u00fd|ph\u00f2ng n\u1ed5i b\u1eadt|g\u1ee3i \u00fd ph\u00f2ng)/i.test(m);
   let wantsSearch = /(t\u00ecm ph\u00f2ng|ph\u00f2ng tr\u1ed1ng|c\u00f2n ph\u00f2ng|available|search)/i.test(m);
+  const wantsContact = /(li\u00ean h\u1ec7|\u0111\u1ecba ch\u1ec9|\u0111i\u1ec7n tho\u1ea1i|s\u0111t|hotline|\u1edf \u0111\u00e2u|address|contact)/i.test(m);
+  const wantsCancel = /(h\u1ee7y|cancel|\u0111\u1ed5i ph\u00f2ng|tr\u1ea3 ph\u00f2ng)/i.test(m);
 
   // guests
   let guests = null;
@@ -112,15 +119,14 @@ function extractSearchIntent(message) {
     }
   }
 
-  // date range: "từ X đến Y" or "X - Y"
+  // date range: "từ X đến Y" or "ngày X đến Y" or "X - Y"
   let checkIn = null;
   let checkOut = null;
-  const range1 = m.match(/t\u1eeb\s*(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)\s*(?:\u0111\u1ebfn|t\u1edbi|to|\-|\u2013)\s*(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)/i);
-  const range2 = m.match(/(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)\s*(?:\-|\u2013)\s*(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)/i);
-  const picked = range1 || range2;
-  if (picked) {
-    const d1 = parseDateLoose(picked[1]);
-    const d2 = parseDateLoose(picked[2]);
+  const rangeMatch = m.match(/(?:t\u1eeb\s+|ng\u00e0y\s+)?(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)\s*(?:\u0111\u1ebfn|t\u1edbi|to|\-|\u2013)\s*(\d{1,4}[\/\-]\d{1,2}(?:[\/\-]\d{1,4})?)/i);
+  
+  if (rangeMatch) {
+    const d1 = parseDateLoose(rangeMatch[1]);
+    const d2 = parseDateLoose(rangeMatch[2]);
     if (d1) checkIn = d1;
     if (d2) checkOut = d2;
   }
@@ -149,6 +155,8 @@ function extractSearchIntent(message) {
     wantsRoomTypes,
     wantsFeatured,
     wantsSearch,
+    wantsContact,
+    wantsCancel,
     guests,
     maxPrice,
     checkIn,
@@ -159,13 +167,14 @@ function extractSearchIntent(message) {
 function buildMenuText() {
   return (
     'Mình có thể giúp bạn nhanh gọn:\n' +
-    '• Tìm phòng trống theo ngày + số khách (+ lọc giá)\n' +
-    '• Xem các loại phòng\n' +
-    '• Gợi ý phòng nổi bật\n\n' +
+    '• Tìm phòng trống theo ngày + khách\n' +
+    '• Xem các loại phòng và gợi ý phòng\n' +
+    '• Cung cấp thông tin liên hệ, địa chỉ\n' +
+    '• Hướng dẫn hủy, đổi phòng\n\n' +
     'Ví dụ bạn gõ:\n' +
-    '• "Tìm phòng 2 người từ 5/2 đến 7/2 dưới 600k"\n' +
-    '• "Loại phòng"\n' +
-    '• "Phòng gợi ý"'
+    '• "Tìm phòng 2 người từ 15/8 đến 18/8 dưới 600k"\n' +
+    '• "Địa chỉ khách sạn ở đâu?"\n' +
+    '• "Làm sao để hủy phòng?"'
   );
 }
 
@@ -234,10 +243,10 @@ export default function ChatWidget() {
 
   const quickActions = useMemo(
     () => [
-      { label: 'Menu', icon: <FiZap />, text: 'menu' },
       { label: 'Tìm phòng', icon: <FiSearch />, text: 'tìm phòng' },
       { label: 'Loại phòng', icon: <FiGrid />, text: 'loại phòng' },
       { label: 'Phòng gợi ý', icon: <FiZap />, text: 'phòng gợi ý' },
+      { label: 'Địa chỉ', icon: <FiMessageCircle />, text: 'địa chỉ ở đâu' },
     ],
     []
   );
@@ -316,7 +325,7 @@ export default function ChatWidget() {
         type: 'text',
         text:
           `Bạn cho mình thêm ${missing.join(' và ')} nhé.\n` +
-          `Ví dụ: "Tìm phòng 2 người từ 5/2 đến 7/2 dưới 600k"`,
+          `Ví dụ: "Tìm phòng 2 người từ 15/8 đến 18/8 dưới 600k"`,
       });
       return;
     }
@@ -423,6 +432,20 @@ export default function ChatWidget() {
     }
     if (intent.wantsSearch) {
       await doSearchRooms(intent);
+      return;
+    }
+    if (intent.wantsContact) {
+      pushAssistant({
+        type: 'text',
+        text: '📍 Địa chỉ: 123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh\n📞 Hotline: +84 28 1234 5678\n✉️ Email: contact@Nhuyihotel.vn\n🕒 Giờ làm việc: 24/7',
+      });
+      return;
+    }
+    if (intent.wantsCancel) {
+      pushAssistant({
+        type: 'text',
+        text: 'Để hủy hoặc thay đổi đặt phòng, bạn vui lòng vào mục "Lịch sử đặt phòng" trên menu (nếu đã đăng nhập) hoặc liên hệ Hotline +84 28 1234 5678 để được hỗ trợ nhanh nhất nhé!',
+      });
       return;
     }
 
@@ -579,14 +602,14 @@ export default function ChatWidget() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder='Ví dụ: "Tìm phòng 2 người từ 5/2 đến 7/2 dưới 600k"'
+                  placeholder='Ví dụ: "Tìm phòng 2 người từ 15/8 đến 18/8 dưới 600k"'
                   rows={1}
                 />
                 <button type="submit" className="hb-chat-send" disabled={!normalizeSpaces(input) || isTyping}>
                   <FiSend />
                 </button>
               </form>
-              <div className="hb-chat-hint">Bạn có thể nhập ngày dạng <b>5/2</b> (không cần năm).</div>
+              <div className="hb-chat-hint">Bạn có thể nhập ngày dạng <b>15/8</b> (không cần năm).</div>
             </>
           ) : (
             <button className="hb-chat-minbar" type="button" onClick={handleMinimize}>

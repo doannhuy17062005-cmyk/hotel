@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import AdminLayout from './AdminLayout';
 import { adminAPI } from '../../services/api';
-import { FaBed, FaCalendarCheck, FaMoneyBillWave, FaChartLine } from 'react-icons/fa';
+import { FaBed, FaCalendarCheck, FaMoneyBillWave, FaChartLine, FaDoorOpen, FaUsers, FaTimesCircle, FaClock } from 'react-icons/fa';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -43,7 +43,7 @@ const AdminDashboard = () => {
   return (
     <AdminLayout title="Dashboard">
       {/* Stats Grid */}
-      <div className="stats-grid" style={{ marginBottom: 'var(--spacing-2xl)' }}>
+      <div className="stats-grid" style={{ marginBottom: 'var(--spacing-2xl)', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--spacing-md)' }}>
         <div className="stat-card">
           <div className="stat-icon primary">
             <FaBed />
@@ -55,12 +55,32 @@ const AdminDashboard = () => {
         </div>
 
         <div className="stat-card">
+          <div className="stat-icon success">
+            <FaDoorOpen />
+          </div>
+          <div className="stat-content">
+            <h3>{stats?.availableRooms || 0}</h3>
+            <p>Phòng Còn Trống</p>
+          </div>
+        </div>
+
+        <div className="stat-card">
           <div className="stat-icon gold">
             <FaCalendarCheck />
           </div>
           <div className="stat-content">
             <h3>{stats?.totalBookings || 0}</h3>
-            <p>Tổng Đặt Phòng</p>
+            <p>Tổng Booking</p>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon info">
+            <FaUsers />
+          </div>
+          <div className="stat-content">
+            <h3>{stats?.totalCustomers || 0}</h3>
+            <p>Tổng Khách Hàng</p>
           </div>
         </div>
 
@@ -75,7 +95,27 @@ const AdminDashboard = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon info">
+          <div className="stat-icon error">
+            <FaTimesCircle />
+          </div>
+          <div className="stat-content">
+            <h3>{stats?.cancelledBookings || 0}</h3>
+            <p>Booking Đã Hủy</p>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon warning">
+            <FaClock />
+          </div>
+          <div className="stat-content">
+            <h3>{stats?.pendingBookings || 0}</h3>
+            <p>Booking Chờ Xác Nhận</p>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon primary">
             <FaChartLine />
           </div>
           <div className="stat-content">

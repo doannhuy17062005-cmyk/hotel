@@ -35,6 +35,7 @@ public class Room {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private RoomStatus status = RoomStatus.AVAILABLE;
     
     private String imageUrl;

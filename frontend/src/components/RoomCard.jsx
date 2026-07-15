@@ -82,14 +82,15 @@ const RoomCard = ({ room }) => {
           <span><FaUsers /> {room.capacity} người</span>
           <span><FaBed /> 1 giường</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--spacing-md)' }}>
-          <div className="room-card-price">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--spacing-md)', flexWrap: 'wrap', gap: '8px' }}>
+          <div className="room-card-price" style={{ flex: '1 1 auto', minWidth: '0' }}>
             <strong>{formatPrice(room.price)}</strong>
             <span>/ đêm</span>
           </div>
           <Link
             to={`/rooms/${room.id}${location.search || ''}`}
             className="btn btn-primary"
+            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
           >
             Xem Chi Tiết
           </Link>

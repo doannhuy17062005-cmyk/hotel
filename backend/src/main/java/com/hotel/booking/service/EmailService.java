@@ -25,7 +25,7 @@ public class EmailService {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     private final NumberFormat currencyFormatter =
-            NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
+            NumberFormat.getCurrencyInstance(Locale.of("vi", "VN"));
 
     public void sendResetPasswordEmail(String toEmail, String resetLink) {
         SimpleMailMessage message = new SimpleMailMessage();

@@ -171,6 +171,9 @@ export const adminAPI = {
 
   deleteUser: (id) =>
     api.delete(`/admin/users/${id}`),
+
+  toggleLockUser: (id) =>
+    api.put(`/admin/users/${id}/toggle-lock`),
   
   /* ---------- Rooms ---------- */
 

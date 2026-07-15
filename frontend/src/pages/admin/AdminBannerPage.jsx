@@ -15,6 +15,7 @@ import {
 const AdminBannerPage = () => {
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [showModal, setShowModal] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
@@ -216,6 +217,10 @@ const AdminBannerPage = () => {
     }
   };
 
+  const filteredBanners = banners.filter(banner =>
+    banner.title?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <AdminLayout title="Quản Lý Banner">
       <div
@@ -245,17 +250,27 @@ const AdminBannerPage = () => {
               fontWeight: 600
             }}
           >
-            Tổng cộng: {banners.length} banner
+            Tổng cộng: {filteredBanners.length} banner
           </p>
         </div>
 
-        <button
-          className="btn btn-primary"
-          onClick={() => handleOpenModal()}
-        >
-          <FaPlus />
-          Thêm Banner
-        </button>
+        <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Tìm theo tiêu đề banner..."
+            className="form-input"
+            style={{ width: '250px' }}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button
+            className="btn btn-primary"
+            onClick={() => handleOpenModal()}
+          >
+            <FaPlus />
+            Thêm Banner
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -277,8 +292,8 @@ const AdminBannerPage = () => {
             </thead>
 
             <tbody>
-              {banners.length > 0 ? (
-                banners.map((banner) => (
+              {filteredBanners.length > 0 ? (
+                filteredBanners.map((banner) => (
                   <tr key={banner.id}>
                     <td>
                       <img

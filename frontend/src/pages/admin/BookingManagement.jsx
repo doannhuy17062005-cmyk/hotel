@@ -7,6 +7,10 @@ const BookingManagement = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
+  
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchBookings();
@@ -66,7 +70,10 @@ const BookingManagement = () => {
         {['ALL', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'].map(status => (
           <button
             key={status}
-            onClick={() => setFilter(status)}
+            onClick={() => {
+              setFilter(status);
+              setCurrentPage(1); // Reset page on filter change
+            }}
             className={`btn ${filter === status ? 'btn-primary' : 'btn-ghost'} btn-sm`}
           >
             {status === 'ALL' ? 'Tất cả' : 
@@ -102,7 +109,9 @@ const BookingManagement = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredBookings.map(booking => (
+              {filteredBookings
+                .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                .map(booking => (
                 <tr key={booking.id}>
                   <td><strong>#{booking.id}</strong></td>
                   <td>
@@ -139,6 +148,38 @@ const BookingManagement = () => {
               ))}
             </tbody>
           </table>
+          
+          {/* Pagination Controls */}
+          {Math.ceil(filteredBookings.length / itemsPerPage) > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: 'var(--spacing-lg)' }}>
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                Trước
+              </button>
+              
+              {Array.from({ length: Math.ceil(filteredBookings.length / itemsPerPage) }).map((_, i) => (
+                <button
+                  key={i}
+                  className={`btn ${currentPage === i + 1 ? 'btn-primary' : 'btn-outline'} btn-sm`}
+                  onClick={() => setCurrentPage(i + 1)}
+                  style={{ minWidth: '36px', padding: '4px 8px' }}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredBookings.length / itemsPerPage), p + 1))}
+                disabled={currentPage === Math.ceil(filteredBookings.length / itemsPerPage)}
+              >
+                Sau
+              </button>
+            </div>
+          )}
         </div>
       )}
     </AdminLayout>

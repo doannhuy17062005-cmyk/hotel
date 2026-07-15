@@ -37,4 +37,9 @@ public class AdminUserController {
     public void deleteUser(@PathVariable Long id) {
         adminUserService.deleteUser(id);
     }
+
+    @PutMapping("/{id}/toggle-lock")
+    public void toggleLockUser(@PathVariable Long id) {
+        adminUserService.toggleLockUser(id);
+    }
 }

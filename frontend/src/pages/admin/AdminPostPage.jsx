@@ -20,6 +20,7 @@ const AdminPostPage = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const POSTS_PER_PAGE = 5;
 
@@ -39,12 +40,23 @@ const AdminPostPage = () => {
     return cleanText.substring(0, maxLength).trim() + '...';
   };
 
-  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+  const filteredPosts = posts.filter(post => {
+    const searchLower = searchTerm.toLowerCase();
+    const titleMatch = post.title?.toLowerCase().includes(searchLower) || false;
+    const descMatch = post.summary?.toLowerCase().includes(searchLower) || false;
+    return titleMatch || descMatch;
+  });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
 
   const indexOfLastPost = currentPage * POSTS_PER_PAGE;
   const indexOfFirstPost = indexOfLastPost - POSTS_PER_PAGE;
 
-  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost);
+  const currentPosts = filteredPosts.slice(indexOfFirstPost, indexOfLastPost);
 
   useEffect(() => {
     fetchPosts();
@@ -91,14 +103,24 @@ const AdminPostPage = () => {
             <p>Quản lý các bài viết hiển thị tại trang Cẩm Nang Villa</p>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => navigate('/admin/posts/create')}
-          >
-            <FaPlus />
-            Thêm Bài Viết
-          </button>
+          <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+            <input
+              type="text"
+              placeholder="Tìm theo tiêu đề, mô tả..."
+              className="form-input"
+              style={{ width: '250px' }}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => navigate('/admin/posts/create')}
+            >
+              <FaPlus />
+              Thêm Bài Viết
+            </button>
+          </div>
         </div>
 
         <div className="admin-table-card">

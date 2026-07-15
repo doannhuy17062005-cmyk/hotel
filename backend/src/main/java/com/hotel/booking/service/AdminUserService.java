@@ -101,4 +101,16 @@ public class AdminUserService {
                     "Không thể xóa người dùng này vì đã có dữ liệu đặt phòng, liên hệ hoặc thanh toán liên quan");
         }
     }
+
+    public void toggleLockUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
+
+        if (user.getRole() == User.Role.ADMIN) {
+            throw new RuntimeException("Không được khóa tài khoản Admin");
+        }
+
+        user.setLocked(!user.isLocked());
+        userRepository.save(user);
+    }
 }

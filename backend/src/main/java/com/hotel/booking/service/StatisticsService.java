@@ -6,6 +6,8 @@ import com.hotel.booking.entity.Room;
 import com.hotel.booking.repository.BookingRepository;
 import com.hotel.booking.repository.PaymentRepository;
 import com.hotel.booking.repository.RoomRepository;
+import com.hotel.booking.repository.UserRepository;
+import com.hotel.booking.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,7 @@ public class StatisticsService {
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
     private final PaymentRepository paymentRepository;
+    private final UserRepository userRepository;
     
     public StatisticsDTO getStatistics() {
         // Booking statistics
@@ -34,6 +37,9 @@ public class StatisticsService {
         long occupiedRooms = roomRepository.countByStatus(Room.RoomStatus.OCCUPIED);
         
         double occupancyRate = totalRooms > 0 ? (double) occupiedRooms / totalRooms * 100 : 0;
+        
+        // Customer statistics
+        long totalCustomers = userRepository.countByRole(User.Role.USER);
         
         // Revenue statistics - Calculate from Payment table (completed payments)
         LocalDateTime now = LocalDateTime.now();
@@ -56,6 +62,7 @@ public class StatisticsService {
                 .availableRooms(availableRooms)
                 .occupiedRooms(occupiedRooms)
                 .occupancyRate(occupancyRate)
+                .totalCustomers(totalCustomers)
                 .dailyRevenue(dailyRevenue != null ? dailyRevenue : 0.0)
                 .monthlyRevenue(monthlyRevenue != null ? monthlyRevenue : 0.0)
                 .totalRevenue(totalRevenue != null ? totalRevenue : 0.0)

@@ -13,6 +13,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    long countByRole(User.Role role);
+
     /*
      * Dùng để tìm user theo token quên mật khẩu.
      */

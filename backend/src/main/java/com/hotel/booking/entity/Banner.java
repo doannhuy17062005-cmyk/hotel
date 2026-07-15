@@ -52,11 +52,13 @@ public class Banner {
     /*
      * Bật hoặc tắt banner.
      */
+    @Builder.Default
     private Boolean active = true;
 
     /*
      * Thứ tự hiển thị banner.
      */
+    @Builder.Default
     private Integer displayOrder = 1;
 
     private LocalDateTime createdAt;

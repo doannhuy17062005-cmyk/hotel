@@ -15,6 +15,7 @@ public class AdminUserDTO {
     private String phone;
     private String address;
     private String role;
+    private Boolean locked;
     private LocalDateTime createdAt;
 
     public static AdminUserDTO fromEntity(User user) {
@@ -25,6 +26,7 @@ public class AdminUserDTO {
                 .phone(user.getPhone())
                 .address(user.getAddress())
                 .role(user.getRole().name())
+                .locked(user.isLocked())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

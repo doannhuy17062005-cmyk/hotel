@@ -29,7 +29,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @Query("""
            SELECT r
            FROM Room r
-           WHERE r.capacity = :guests
+           WHERE r.capacity >= :guests
            AND r.status = 'AVAILABLE'
            AND r.id NOT IN (
                 SELECT b.room.id
@@ -52,7 +52,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
            SELECT r
            FROM Room r
            WHERE r.roomType.id = :roomTypeId
-           AND r.capacity = :guests
+           AND r.capacity >= :guests
            AND r.status = 'AVAILABLE'
            AND r.id NOT IN (
                 SELECT b.room.id

@@ -23,6 +23,7 @@ const RoomManagement = () => {
   const [loading, setLoading] = useState(true);
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [showModal, setShowModal] = useState(false);
   const [editingRoom, setEditingRoom] = useState(null);
@@ -43,23 +44,37 @@ const RoomManagement = () => {
     fetchData();
   }, []);
 
-  const totalPages = Math.ceil(rooms.length / ROOMS_PER_PAGE);
+  const filteredRooms = useMemo(() => {
+    if (!searchTerm) return rooms;
+    const searchLower = searchTerm.toLowerCase();
+    return rooms.filter((room) => {
+      const numberMatch = room.roomNumber?.toString().toLowerCase().includes(searchLower);
+      const typeMatch = room.roomTypeName?.toLowerCase().includes(searchLower);
+      return numberMatch || typeMatch;
+    });
+  }, [rooms, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  const totalPages = Math.ceil(filteredRooms.length / ROOMS_PER_PAGE);
 
   const currentRooms = useMemo(() => {
     const startIndex = (currentPage - 1) * ROOMS_PER_PAGE;
     const endIndex = startIndex + ROOMS_PER_PAGE;
 
-    return rooms.slice(startIndex, endIndex);
-  }, [rooms, currentPage]);
+    return filteredRooms.slice(startIndex, endIndex);
+  }, [filteredRooms, currentPage]);
 
   const startRoomNumber =
-    rooms.length === 0
+    filteredRooms.length === 0
       ? 0
       : (currentPage - 1) * ROOMS_PER_PAGE + 1;
 
   const endRoomNumber = Math.min(
     currentPage * ROOMS_PER_PAGE,
-    rooms.length
+    filteredRooms.length
   );
 
   const fetchData = async () => {
@@ -237,6 +252,23 @@ const RoomManagement = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!formData.roomNumber.trim()) {
+      toast.warning('Vui lòng nhập số phòng');
+      return;
+    }
+    if (!formData.roomTypeId) {
+      toast.warning('Vui lòng chọn loại phòng');
+      return;
+    }
+    if (formData.capacity <= 0) {
+      toast.warning('Sức chứa phải lớn hơn 0');
+      return;
+    }
+    if (formData.price <= 0) {
+      toast.warning('Giá phòng phải lớn hơn 0');
+      return;
+    }
 
     try {
       let imageUrl = formData.imageUrl;
@@ -332,7 +364,7 @@ const RoomManagement = () => {
         }}
       >
         <div>
-          {!loading && rooms.length > 0 && (
+          {!loading && filteredRooms.length > 0 && (
             <p
               style={{
                 margin: 0,
@@ -341,18 +373,28 @@ const RoomManagement = () => {
               }}
             >
               Đang hiển thị {startRoomNumber}–{endRoomNumber} trong tổng số{' '}
-              {rooms.length} phòng
+              {filteredRooms.length} phòng
             </p>
           )}
         </div>
 
-        <button
-          onClick={() => handleOpenModal()}
-          className="btn btn-primary"
-        >
-          <FaPlus />
-          Thêm Phòng
-        </button>
+        <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Tìm theo số phòng, loại phòng..."
+            className="form-input"
+            style={{ width: '250px' }}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button
+            onClick={() => handleOpenModal()}
+            className="btn btn-primary"
+          >
+            <FaPlus />
+            Thêm Phòng
+          </button>
+        </div>
       </div>
 
       {loading ? (
