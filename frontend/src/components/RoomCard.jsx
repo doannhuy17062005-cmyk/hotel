@@ -44,7 +44,11 @@ const RoomCard = ({ room }) => {
       </div>
       <div className="room-card-content">
         <div className="room-card-type">{room.roomTypeName}</div>
-        <h3 className="room-card-name">Phòng {room.roomNumber}</h3>
+        <h3 className="room-card-name">
+          {String(room.roomNumber).toLowerCase().includes('phòng')
+            ? room.roomNumber
+            : `Phòng ${room.roomNumber}`}
+        </h3>
         <p className="card-text" style={{ marginBottom: 'var(--spacing-md)', minHeight: '48px' }}>
           {room.description || 'Phòng sang trọng với đầy đủ tiện nghi hiện đại'}
         </p>

@@ -27,7 +27,7 @@ const AboutPage = () => {
         <div className="container">
           <h1 style={{ color: 'var(--white)', marginBottom: 'var(--spacing-md)' }}>Về Chúng Tôi</h1>
           <p style={{ maxWidth: '600px', margin: '0 auto', opacity: 0.9 }}>
-            Luxury Hotel - Nơi mang đến trải nghiệm nghỉ dưỡng đẳng cấp 5 sao với dịch vụ hoàn hảo
+            Nhuyi Hotel - Nơi mang đến trải nghiệm nghỉ dưỡng đẳng cấp 5 sao với dịch vụ hoàn hảo
           </p>
         </div>
       </section>
@@ -127,27 +127,86 @@ const AboutPage = () => {
           </div>
         </div>
       </section>
+{/* Values Section */}
+<section
+  style={{
+    background: '#f8f1f5',
+    color: 'var(--primary-dark)',
+    padding: 'var(--spacing-3xl) 0',
+    borderTop: '1px solid #f1dfe7',
+    borderBottom: '1px solid #f1dfe7'
+  }}
+>
+  <div className="container">
+    <div
+      style={{
+        textAlign: 'center',
+        marginBottom: 'var(--spacing-2xl)'
+      }}
+    >
+      <h2
+        style={{
+          color: 'var(--primary-dark)'
+        }}
+      >
+        Giá Trị Cốt Lõi
+      </h2>
+    </div>
 
-      {/* Values Section */}
-      <section style={{ background: 'var(--primary-dark)', color: 'var(--white)', padding: 'var(--spacing-3xl) 0' }}>
-        <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: 'var(--spacing-2xl)' }}>
-            <h2 style={{ color: 'var(--white)' }}>Giá Trị Cốt Lõi</h2>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--spacing-xl)' }}>
-            {[
-              { title: 'Chất Lượng', desc: 'Cam kết mang đến dịch vụ chất lượng cao nhất' },
-              { title: 'Tận Tâm', desc: 'Phục vụ khách hàng bằng cả trái tim' },
-              { title: 'Đổi Mới', desc: 'Không ngừng cải tiến để hoàn thiện hơn' },
-            ].map((value, index) => (
-              <div key={index} style={{ textAlign: 'center', padding: 'var(--spacing-lg)' }}>
-                <h4 style={{ color: 'var(--secondary)', marginBottom: 'var(--spacing-sm)' }}>{value.title}</h4>
-                <p style={{ opacity: 0.8 }}>{value.desc}</p>
-              </div>
-            ))}
-          </div>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 'var(--spacing-xl)'
+      }}
+    >
+      {[
+        {
+          title: 'Chất Lượng',
+          desc: 'Cam kết mang đến dịch vụ chất lượng cao nhất'
+        },
+        {
+          title: 'Tận Tâm',
+          desc: 'Phục vụ khách hàng bằng cả trái tim'
+        },
+        {
+          title: 'Đổi Mới',
+          desc: 'Không ngừng cải tiến để hoàn thiện hơn'
+        },
+      ].map((value, index) => (
+        <div
+          key={index}
+          style={{
+            textAlign: 'center',
+            padding: 'var(--spacing-xl)',
+            background: 'var(--white)',
+            borderRadius: 'var(--radius-xl)',
+            boxShadow: '0 10px 28px rgba(255, 45, 141, 0.08)',
+            border: '1px solid #f4d9e6'
+          }}
+        >
+          <h4
+            style={{
+              color: 'var(--primary)',
+              marginBottom: 'var(--spacing-sm)'
+            }}
+          >
+            {value.title}
+          </h4>
+
+          <p
+            style={{
+              color: 'var(--gray-600)',
+              lineHeight: 1.7
+            }}
+          >
+            {value.desc}
+          </p>
         </div>
-      </section>
+      ))}
+    </div>
+  </div>
+</section>
     </div>
   );
 };

@@ -9,7 +9,7 @@ const Footer = () => {
           <div>
             <div className="footer-logo">
               <FaHotel style={{ marginRight: '8px' }} />
-              Luxury<span>Hotel</span>
+              Nhuyi <span>Hotel</span>
             </div>
             <p style={{ color: 'var(--gray-300)', marginBottom: 'var(--spacing-lg)' }}>
               Trải nghiệm đẳng cấp 5 sao với dịch vụ hoàn hảo và không gian sang trọng.
@@ -27,7 +27,7 @@ const Footer = () => {
               <li><Link to="/">Trang Chủ</Link></li>
               <li><Link to="/rooms">Phòng</Link></li>
               <li><Link to="/my-bookings">Đặt Phòng</Link></li>
-              <li><a href="#">Về Chúng Tôi</a></li>
+              <Link to="/about">Về Chúng Tôi</Link>
             </ul>
           </div>
 
@@ -51,14 +51,14 @@ const Footer = () => {
                 <FaPhone /> +84 28 1234 5678
               </li>
               <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <FaEnvelope /> contact@luxuryhotel.vn
+                <FaEnvelope /> contact@Nhuyihotel.vn
               </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p>&copy; 2024 Luxury Hotel. Mọi quyền được bảo lưu.</p>
+          <p>&copy; 2024 Nhuyi Hotel. Mọi quyền được bảo lưu.</p>
         </div>
       </div>
     </footer>

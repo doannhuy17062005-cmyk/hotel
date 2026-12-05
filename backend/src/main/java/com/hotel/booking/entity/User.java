@@ -28,6 +28,19 @@ public class User {
     private String phone;
     
     private String address;
+
+    /*
+     * Token dùng cho chức năng quên mật khẩu.
+     * Khi người dùng yêu cầu quên mật khẩu,
+     * hệ thống sẽ tạo token và gửi link về email.
+     */
+    private String resetPasswordToken;
+
+    /*
+     * Thời gian hết hạn của token.
+     * Ví dụ: token chỉ có hiệu lực trong 15 phút.
+     */
+    private LocalDateTime resetPasswordTokenExpiry;
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
