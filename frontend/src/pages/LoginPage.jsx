@@ -17,7 +17,7 @@ const LoginPage = () => {
 
     try {
       const user = await login(email, password);
-      
+
       // Từ chối nếu là admin - phải dùng trang admin login
       if (user.role === 'ADMIN') {
         // Logout ngay để ngăn redirect tự động
@@ -26,7 +26,7 @@ const LoginPage = () => {
         setLoading(false);
         return;
       }
-      
+
       toast.success('Đăng nhập thành công!');
       navigate('/');
     } catch (error) {
@@ -76,9 +76,27 @@ const LoginPage = () => {
             />
           </div>
 
-          <button 
-            type="submit" 
-            className="btn btn-primary btn-lg" 
+          <div
+            style={{
+              textAlign: 'right',
+              marginTop: '-8px',
+              marginBottom: '18px'
+            }}
+          >
+            <Link
+              to="/forgot-password"
+              style={{
+                fontSize: '0.9rem',
+                fontWeight: 600
+              }}
+            >
+              Quên mật khẩu?
+            </Link>
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary btn-lg"
             style={{ width: '100%' }}
             disabled={loading}
           >

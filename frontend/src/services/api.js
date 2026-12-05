@@ -70,6 +70,12 @@ export const authAPI = {
 
   updateProfile: (data) =>
     api.put('/user/profile', data),
+
+  forgotPassword: (data) =>
+    api.post('/auth/forgot-password', data),
+
+  resetPassword: (data) =>
+    api.post('/auth/reset-password', data),
 };
 
 /* =========================

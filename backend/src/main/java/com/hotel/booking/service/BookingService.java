@@ -27,6 +27,7 @@ public class BookingService {
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
     private final VNPayService vnPayService;
+    private final EmailService emailService;
     
     public List<BookingDTO> getUserBookings(String email) {
         User user = userRepository.findByEmail(email)
@@ -46,6 +47,7 @@ public class BookingService {
     public BookingDTO getBookingById(Long id) {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đặt phòng"));
+
         return BookingDTO.fromEntity(booking);
     }
     
@@ -59,14 +61,16 @@ public class BookingService {
         
         // 1. Kiểm tra trạng thái phòng - phòng phải AVAILABLE
         if (room.getStatus() != Room.RoomStatus.AVAILABLE) {
-            String statusMessage = room.getStatus() == Room.RoomStatus.MAINTENANCE 
-                ? "Phòng đang bảo trì, không thể đặt" 
-                : "Phòng không khả dụng để đặt";
+            String statusMessage = room.getStatus() == Room.RoomStatus.MAINTENANCE
+                    ? "Phòng đang bảo trì, không thể đặt"
+                    : "Phòng không khả dụng để đặt";
+
             throw new RuntimeException(statusMessage);
         }
         
         // 2. Kiểm tra ngày check-in không được trong quá khứ
         LocalDate today = LocalDate.now();
+
         if (request.getCheckInDate().isBefore(today)) {
             throw new RuntimeException("Ngày nhận phòng không thể là ngày trong quá khứ");
         }
@@ -76,27 +80,42 @@ public class BookingService {
             throw new RuntimeException("Ngày trả phòng phải sau ngày nhận phòng");
         }
         
-        // 4. Giới hạn số ngày đặt tối đa (30 ngày)
-        long nights = ChronoUnit.DAYS.between(request.getCheckInDate(), request.getCheckOutDate());
+        // 4. Giới hạn số ngày đặt tối đa 30 ngày
+        long nights = ChronoUnit.DAYS.between(
+                request.getCheckInDate(),
+                request.getCheckOutDate()
+        );
+
         if (nights > 30) {
             throw new RuntimeException("Thời gian đặt phòng tối đa là 30 ngày");
         }
         
-        // 5. Kiểm tra xung đột với các booking khác (phòng đã được đặt trong khoảng thời gian này)
+        // 5. Kiểm tra xung đột với các booking khác
         List<Booking> conflicts = bookingRepository.findConflictingBookings(
-                room.getId(), request.getCheckInDate(), request.getCheckOutDate());
+                room.getId(),
+                request.getCheckInDate(),
+                request.getCheckOutDate()
+        );
         
         if (!conflicts.isEmpty()) {
-            throw new RuntimeException("Phòng đã được đặt trong khoảng thời gian này. Vui lòng chọn ngày khác.");
+            throw new RuntimeException(
+                    "Phòng đã được đặt trong khoảng thời gian này. Vui lòng chọn ngày khác."
+            );
         }
         
         // 6. Kiểm tra sức chứa
         if (request.getNumGuests() > room.getCapacity()) {
-            throw new RuntimeException("Số khách (" + request.getNumGuests() + ") vượt quá sức chứa của phòng (" + room.getCapacity() + " người)");
+            throw new RuntimeException(
+                    "Số khách (" + request.getNumGuests()
+                            + ") vượt quá sức chứa của phòng ("
+                            + room.getCapacity()
+                            + " người)"
+            );
         }
         
         // 7. Tính tổng tiền
-        BigDecimal totalPrice = room.getPrice().multiply(BigDecimal.valueOf(nights));
+        BigDecimal totalPrice =
+                room.getPrice().multiply(BigDecimal.valueOf(nights));
         
         Booking booking = Booking.builder()
                 .user(user)
@@ -110,12 +129,14 @@ public class BookingService {
         
         bookingRepository.save(booking);
         
-        // Create payment record
+        // 8. Tạo payment record
         Payment.PaymentMethod paymentMethod = Payment.PaymentMethod.CASH;
+
         if (request.getPaymentMethod() != null) {
             try {
                 paymentMethod = Payment.PaymentMethod.valueOf(request.getPaymentMethod());
-            } catch (IllegalArgumentException ignored) {}
+            } catch (IllegalArgumentException ignored) {
+            }
         }
         
         Payment payment = Payment.builder()
@@ -126,18 +147,36 @@ public class BookingService {
                 .build();
         
         paymentRepository.save(payment);
+
         booking.setPayment(payment);
+
+        bookingRepository.save(booking);
+
+        /*
+         * 9. Gửi email xác nhận đặt phòng.
+         * Nếu email lỗi thì không làm hỏng quá trình đặt phòng.
+         */
+        try {
+            emailService.sendBookingSuccessEmail(booking);
+        } catch (Exception emailException) {
+            System.out.println(
+                    "Không thể gửi email xác nhận đặt phòng: "
+                            + emailException.getMessage()
+            );
+        }
         
         BookingDTO dto = BookingDTO.fromEntity(booking);
         
-        // Nếu thanh toán online -> tạo VNPay URL
+        // 10. Nếu thanh toán online -> tạo VNPay URL
         if (paymentMethod == Payment.PaymentMethod.ONLINE) {
             String orderInfo = "Thanh toan dat phong " + room.getRoomNumber();
+
             String paymentUrl = vnPayService.createPaymentUrl(
-                    booking.getId(), 
-                    totalPrice.longValue(), 
+                    booking.getId(),
+                    totalPrice.longValue(),
                     orderInfo
             );
+
             dto.setPaymentUrl(paymentUrl);
         }
         
@@ -149,18 +188,39 @@ public class BookingService {
         Booking booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đặt phòng"));
         
+        Booking.BookingStatus oldStatus = booking.getStatus();
         Booking.BookingStatus newStatus = Booking.BookingStatus.valueOf(status);
+
         booking.setStatus(newStatus);
         
         // Update payment status if booking is completed
         if (newStatus == Booking.BookingStatus.COMPLETED && booking.getPayment() != null) {
             Payment payment = booking.getPayment();
+
             payment.setStatus(Payment.PaymentStatus.COMPLETED);
             payment.setPaidAt(LocalDateTime.now());
+
             paymentRepository.save(payment);
         }
         
         bookingRepository.save(booking);
+
+        /*
+         * Nếu Admin đổi trạng thái sang CANCELLED
+         * thì cũng gửi email hủy cho khách.
+         */
+        if (newStatus == Booking.BookingStatus.CANCELLED &&
+                oldStatus != Booking.BookingStatus.CANCELLED) {
+            try {
+                emailService.sendBookingCancelEmail(booking);
+            } catch (Exception emailException) {
+                System.out.println(
+                        "Không thể gửi email hủy đặt phòng: "
+                                + emailException.getMessage()
+                );
+            }
+        }
+
         return BookingDTO.fromEntity(booking);
     }
     
@@ -177,9 +237,27 @@ public class BookingService {
         if (booking.getStatus() == Booking.BookingStatus.COMPLETED) {
             throw new RuntimeException("Không thể hủy đặt phòng đã hoàn thành");
         }
+
+        if (booking.getStatus() == Booking.BookingStatus.CANCELLED) {
+            throw new RuntimeException("Đặt phòng này đã được hủy trước đó");
+        }
         
         booking.setStatus(Booking.BookingStatus.CANCELLED);
+
         bookingRepository.save(booking);
+
+        /*
+         * Gửi email thông báo hủy phòng cho khách.
+         * Nếu email lỗi thì không làm hỏng thao tác hủy.
+         */
+        try {
+            emailService.sendBookingCancelEmail(booking);
+        } catch (Exception emailException) {
+            System.out.println(
+                    "Không thể gửi email hủy đặt phòng: "
+                            + emailException.getMessage()
+            );
+        }
         
         return BookingDTO.fromEntity(booking);
     }
